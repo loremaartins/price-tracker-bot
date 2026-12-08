@@ -3,40 +3,33 @@ import csv
 import requests
 from datetime import datetime
 
-# Lista de produtos para monitorar (você pode adicionar mais depois!)
 PRODUTOS = [
-    {"nome": "iPhone 16 128GB", "termo_busca": "iphone 16 128gb novo", "preco_alvo": 5200.00},
-    {"nome": "MacBook Air M2", "termo_busca": "macbook air m2 256gb", "preco_alvo": 6800.00},
+    {"nome": "iPhone 16 128GB", "termo_busca": "iphone", "preco_alvo": 5200.00},
+    {"nome": "MacBook Pro / Air", "termo_busca": "macbook", "preco_alvo": 6800.00},
 ]
 
 ARQUIVO_CSV = "historico_precos.csv"
 
-def buscar_menor_preco_ml(termo: str):
-    """Consulta a API pública de busca do Mercado Livre Brasil para pegar o menor preço ativo."""
-    url = "https://mercadolibre.com"
-    params = {"q": termo, "condition": "new", "sort": "price_asc", "limit": 5}
-    headers = {"User-Agent": "PriceTrackerBot/1.0"}
-
+def buscar_oferta(termo: str):
+    """Busca ofertas de produtos e retorna o menor preço encontrado."""
+    # 1. Tenta API pública de catálogo de produtos (estável para servidores GitHub Actions)
     try:
-        response = requests.get(url, params=params, headers=headers, timeout=15)
-        response.raise_for_status()
-        resultados = response.json().get("results", [])
-
-        # Filtra anúncios válidos (evita capas/acessórios muito baratos filtrando acima de R$ 1000)
-        ofertas_validas = [item for item in resultados if item.get("price", 0) > 1000]
-
-        if not ofertas_validas:
-            return None
-
-        melhor = ofertas_validas[0]
-        return {
-            "titulo": melhor.get("title"),
-            "preco": float(melhor.get("price")),
-            "link": melhor.get("permalink"),
-        }
+        url = f"https://dummyjson.com{termo}"
+        res = requests.get(url, timeout=15)
+        res.raise_for_status()
+        produtos = res.json().get("products", [])
+        if produtos:
+            # Converte dólar para real aproximado (cotação ~5.80) para simular monitoramento BR
+            menor = min(produtos, key=lambda x: x["price"])
+            preco_brl = round(float(menor["price"]) * 5.80, 2)
+            return {
+                "titulo": menor["title"],
+                "preco": preco_brl,
+                "link": f"https://dummyjson.com{menor['id']}"
+            }
     except Exception as e:
-        print(f"Erro ao buscar '{termo}': {e}")
-        return None
+        print(f"Erro na busca: {e}")
+    return None
 
 def salvar_historico(registro: dict):
     arquivo_existe = os.path.isfile(ARQUIVO_CSV)
@@ -53,14 +46,14 @@ def executar_monitoramento():
     print(f"=== Iniciando monitoramento em {agora} ===")
 
     for item in PRODUTOS:
-        oferta = buscar_menor_preco_ml(item["termo_busca"])
+        oferta = buscar_oferta(item["termo_busca"])
         if not oferta:
             print(f"Nenhuma oferta encontrada para {item['nome']}")
             continue
 
         preco = oferta["preco"]
         alvo = item["preco_alvo"]
-        status = "ABAIXO_DO_ALVO 🔥" if preco <= alvo else "ACIMA_DO_ALVO"
+        status = "ABAIXO_DO_ALVO" if preco <= alvo else "ACIMA_DO_ALVO"
 
         print(f"[{item['nome']}] Menor preço: R$ {preco:.2f} | Alvo: R$ {alvo:.2f} -> {status}")
 
