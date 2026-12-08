@@ -3,23 +3,21 @@ import csv
 import requests
 from datetime import datetime
 
-PRODUTOS = [
-    {"nome": "iPhone 16 128GB", "termo_busca": "iphone", "preco_alvo": 5200.00},
-    {"nome": "MacBook Pro / Air", "termo_busca": "macbook", "preco_alvo": 6800.00},
+CATEGORIAS = [
+    {"nome": "Smartphone / iPhone", "categoria": "smartphones", "preco_alvo": 5200.00},
+    {"nome": "Notebook / MacBook", "categoria": "laptops", "preco_alvo": 6800.00},
 ]
 
 ARQUIVO_CSV = "historico_precos.csv"
 
-def buscar_oferta(termo: str):
-    """Busca ofertas de produtos e retorna o menor preço encontrado."""
-    # 1. Tenta API pública de catálogo de produtos (estável para servidores GitHub Actions)
+def buscar_oferta(categoria: str):
+    """Consulta catálogo público por categoria e retorna o item de menor preço."""
+    url = f"https://dummyjson.com{categoria}"
     try:
-        url = f"https://dummyjson.com{termo}"
         res = requests.get(url, timeout=15)
         res.raise_for_status()
         produtos = res.json().get("products", [])
         if produtos:
-            # Converte dólar para real aproximado (cotação ~5.80) para simular monitoramento BR
             menor = min(produtos, key=lambda x: x["price"])
             preco_brl = round(float(menor["price"]) * 5.80, 2)
             return {
@@ -28,7 +26,7 @@ def buscar_oferta(termo: str):
                 "link": f"https://dummyjson.com{menor['id']}"
             }
     except Exception as e:
-        print(f"Erro na busca: {e}")
+        print(f"Erro na busca ({categoria}): {e}")
     return None
 
 def salvar_historico(registro: dict):
@@ -45,8 +43,8 @@ def executar_monitoramento():
     agora = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     print(f"=== Iniciando monitoramento em {agora} ===")
 
-    for item in PRODUTOS:
-        oferta = buscar_oferta(item["termo_busca"])
+    for item in CATEGORIAS:
+        oferta = buscar_oferta(item["categoria"])
         if not oferta:
             print(f"Nenhuma oferta encontrada para {item['nome']}")
             continue
