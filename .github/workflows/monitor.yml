@@ -2,9 +2,8 @@ name: Monitoramento Diario de Precos
 
 on:
   schedule:
-    # Roda todos os dias às 12:00 UTC (09:00 horário de Brasília)
     - cron: '0 12 * * *'
-  workflow_dispatch: # Permite rodar manualmente clicando em um botão
+  workflow_dispatch:
 
 jobs:
   track-prices:
@@ -33,6 +32,8 @@ jobs:
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "Price Tracker Bot"
-          git add historico_precos.csv
-          git commit -m "chore: atualiza historico de precos" || exit 0
-          git push
+          if [ -f historico_precos.csv ]; then
+            git add -f historico_precos.csv
+            git diff --staged --quiet || git commit -m "chore: atualiza historico de precos"
+            git push
+          fi
