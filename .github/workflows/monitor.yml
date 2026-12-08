@@ -1,0 +1,38 @@
+name: Monitoramento Diario de Precos
+
+on:
+  schedule:
+    # Roda todos os dias às 12:00 UTC (09:00 horário de Brasília)
+    - cron: '0 12 * * *'
+  workflow_dispatch: # Permite rodar manualmente clicando em um botão
+
+jobs:
+  track-prices:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Baixar codigo do repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Executar robo de precos
+        run: python scraper.py
+
+      - name: Salvar historico atualizado no GitHub
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "Price Tracker Bot"
+          git add historico_precos.csv
+          git commit -m "chore: atualiza historico de precos" || exit 0
+          git push
