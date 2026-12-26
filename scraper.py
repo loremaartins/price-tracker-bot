@@ -1,6 +1,6 @@
 import os
-import csv
 import requests
+import pandas as pd
 from datetime import datetime
 
 CATEGORIAS = [
@@ -9,6 +9,7 @@ CATEGORIAS = [
 ]
 
 ARQUIVO_CSV = "historico_precos.csv"
+
 
 def buscar_oferta(categoria: str):
     """Consulta catálogo público por categoria e retorna o item de menor preço."""
@@ -23,21 +24,23 @@ def buscar_oferta(categoria: str):
             return {
                 "titulo": menor["title"],
                 "preco": preco_brl,
-                "link": f"https://dummyjson.com{menor['id']}"
+                "link": f"https://dummyjson.com{menor['id']}",
             }
     except Exception as e:
         print(f"Erro na busca ({categoria}): {e}")
     return None
 
-def salvar_historico(registro: dict):
-    arquivo_existe = os.path.isfile(ARQUIVO_CSV)
-    campos = ["data_hora", "produto", "preco_encontrado", "preco_alvo", "status", "titulo_anuncio", "link"]
 
-    with open(ARQUIVO_CSV, mode="a", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=campos)
-        if not arquivo_existe:
-            writer.writeheader()
-        writer.writerow(registro)
+def salvar_historico(registro: dict):
+    df_novo = pd.DataFrame([registro])
+    if os.path.isfile(ARQUIVO_CSV):
+        df_existente = pd.read_csv(ARQUIVO_CSV)
+        df_final = pd.concat([df_existente, df_novo], ignore_index=True)
+    else:
+        df_final = df_novo
+
+    df_final.to_csv(ARQUIVO_CSV, index=False, encoding="utf-8")
+
 
 def executar_monitoramento():
     agora = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -64,6 +67,7 @@ def executar_monitoramento():
             "titulo_anuncio": oferta["titulo"],
             "link": oferta["link"],
         })
+
 
 if __name__ == "__main__":
     executar_monitoramento()
