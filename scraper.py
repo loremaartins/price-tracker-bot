@@ -66,7 +66,8 @@ def executar_monitoramento():
             "preco_alvo": f"{alvo:.2f}",
             "status": status,
             "titulo_anuncio": oferta["titulo"],
-            "link": oferta["link"],
+            "link": "https://dummyjson.com" + f"/products/{menor['id']}",
+
         })
 
 
