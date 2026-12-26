@@ -13,7 +13,8 @@ ARQUIVO_CSV = "historico_precos.csv"
 
 def buscar_oferta(categoria: str):
     """Consulta catálogo público por categoria e retorna o item de menor preço."""
-    url = f"https://dummyjson.com{categoria}"
+    url = "https://dummyjson.com" + f"/products/category/{categoria}"
+
     try:
         res = requests.get(url, timeout=15)
         res.raise_for_status()
