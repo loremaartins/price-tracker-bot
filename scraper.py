@@ -10,11 +10,10 @@ CATEGORIAS = [
 
 ARQUIVO_CSV = "historico_precos.csv"
 
-
 def buscar_oferta(categoria: str):
     """Consulta catálogo público por categoria e retorna o item de menor preço."""
-    url = "https://dummyjson.com" + f"/products/category/{categoria}"
-
+    base = "https://dummyjson.com"
+    url = base + "/products/category/" + categoria
     try:
         res = requests.get(url, timeout=15)
         res.raise_for_status()
@@ -25,12 +24,11 @@ def buscar_oferta(categoria: str):
             return {
                 "titulo": menor["title"],
                 "preco": preco_brl,
-                "link": f"https://dummyjson.com{menor['id']}",
+                "link": base + "/products/" + str(menor["id"]),
             }
     except Exception as e:
         print(f"Erro na busca ({categoria}): {e}")
     return None
-
 
 def salvar_historico(registro: dict):
     df_novo = pd.DataFrame([registro])
@@ -41,7 +39,6 @@ def salvar_historico(registro: dict):
         df_final = df_novo
 
     df_final.to_csv(ARQUIVO_CSV, index=False, encoding="utf-8")
-
 
 def executar_monitoramento():
     agora = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -66,10 +63,8 @@ def executar_monitoramento():
             "preco_alvo": f"{alvo:.2f}",
             "status": status,
             "titulo_anuncio": oferta["titulo"],
-            "link": "https://dummyjson.com" + f"/products/{menor['id']}",
-
+            "link": oferta["link"],
         })
-
 
 if __name__ == "__main__":
     executar_monitoramento()
