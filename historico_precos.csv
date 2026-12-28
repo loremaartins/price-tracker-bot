@@ -4,4 +4,6 @@ data_hora,produto,preco_encontrado,preco_alvo,status,titulo_anuncio,link
 2026-12-26 17:01:44,Smartphone / iPhone,869.94,5200.0,ABAIXO_DO_ALVO,Realme C35,https://dummyjson.com/products/128
 2026-12-26 17:01:44,Notebook / MacBook,6379.94,6800.0,ABAIXO_DO_ALVO,Lenovo Yoga 920,https://dummyjson.com/products/81
 2026-12-27 17:33:42,Smartphone / iPhone,869.94,5200.0,ABAIXO_DO_ALVO,Realme C35,https://dummyjson.com/products/128
-2026-12-27 17:33:42,Notebook / MacBook,6379.94,6800.00,ABAIXO_DO_ALVO,Lenovo Yoga 920,https://dummyjson.com/products/81
+2026-12-27 17:33:42,Notebook / MacBook,6379.94,6800.0,ABAIXO_DO_ALVO,Lenovo Yoga 920,https://dummyjson.com/products/81
+2026-12-28 21:45:01,Smartphone / iPhone,869.94,5200.0,ABAIXO_DO_ALVO,Realme C35,https://dummyjson.com/products/128
+2026-12-28 21:45:01,Notebook / MacBook,6379.94,6800.00,ABAIXO_DO_ALVO,Lenovo Yoga 920,https://dummyjson.com/products/81
